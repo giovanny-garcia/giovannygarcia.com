@@ -20,16 +20,11 @@ export const featuredProjects: FeaturedProject[] = [
     title: "hltv-discord-bot",
     pitch:
       "Discord bot that announces Counter-Strike matches without exhausting a strict third-party API quota.",
-    status: "public repo",
+    status: "in active use · source on request",
     stack: ["TypeScript", "Node.js", "discord.js", "SQLite"],
     proof:
-      "Cache-first design: slash commands read local SQLite state instead of burning rate-limited upstream API calls.",
-    links: [
-      {
-        label: "GitHub repo",
-        href: "https://github.com/giovanny-garcia/hltv-discord-bot",
-      },
-    ],
+      "Cache-first design: slash commands read local SQLite state instead of burning rate-limited upstream API calls. Repo stays private while it runs in live servers — code walkthrough available on request.",
+    links: [],
   },
   {
     id: "petalgear",

@@ -9,8 +9,9 @@ to open projects, writing, links, and the dev log.
 This workspace builds [giovannygarcia.com](https://giovannygarcia.com).
 The site is aligned with my active software-job search: TypeScript/API work,
 React interfaces, automation, client site delivery, and complete working
-projects rather than tutorial exercises. The Projects station links the
-public proof first, including `hltv-discord-bot` and this site's source.
+projects rather than tutorial exercises. The Projects station links public
+proof first — this site's source and archived client work — and labels
+private in-use projects honestly.
 
 ## Stack
 
