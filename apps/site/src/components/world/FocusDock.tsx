@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { HiPlay } from "react-icons/hi";
+import { HiExternalLink, HiMail, HiPlay } from "react-icons/hi";
 import {
   FaGithub,
   FaLinkedin,
@@ -19,6 +19,7 @@ import {
 import { blogPosts } from "../../data/blog";
 import { logEntries } from "../../data/log";
 import { skillCategories } from "../../data/skills";
+import { featuredProjects } from "../../data/projects";
 import ElectricBorder from "./ElectricBorder";
 
 /** Phrases wrapped in *asterisks* render in accent, for a few key words only. */
@@ -40,6 +41,7 @@ function AccentText({ text }: { text: string }) {
 }
 
 const SOCIAL_ICONS = {
+  Email: HiMail,
   GitHub: FaGithub,
   LinkedIn: FaLinkedin,
   "itch.io": FaItchIo,
@@ -98,6 +100,7 @@ export default function FocusDock({
             {station.kind === "skills" && <SkillsBody />}
             {station.kind === "links" && <LinksBody />}
             {station.kind === "blog" && <BlogBody />}
+            {station.kind === "projects" && <ProjectsBody />}
             {station.kind === "guitar" && <GuitarBody />}
             {station.kind === "soon" && (
               <p className="text-sm leading-relaxed text-text-secondary">
@@ -250,6 +253,56 @@ function SkillsBody() {
   );
 }
 
+function ProjectsBody() {
+  return (
+    <div className="w-full space-y-4 text-left">
+      <p className="text-sm leading-relaxed text-text-secondary">
+        <AccentText text="Selected work with *public proof* where it exists. In-progress tools are labeled honestly instead of padded." />
+      </p>
+      {featuredProjects.map((project) => (
+        <article
+          key={project.id}
+          className="rounded-xl border border-white/8 bg-white/[0.03] p-3"
+        >
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            <h3 className="font-heading text-sm font-semibold text-text-primary">
+              {project.title}
+            </h3>
+            <span className="rounded-full border border-accent/25 bg-accent/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-accent">
+              {project.status}
+            </span>
+          </div>
+          <p className="text-sm leading-relaxed text-text-secondary">
+            {project.pitch}
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-text-muted">
+            {project.proof}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {project.stack.map((item) => (
+              <StationTag key={item} label={item} />
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {project.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-accent/25 bg-accent/10 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-accent transition-colors hover:border-accent/50 hover:bg-accent/15"
+              >
+                <HiExternalLink size={12} />
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 function BlogBody() {
   return (
     <div className="w-full space-y-5 text-left">
@@ -292,7 +345,7 @@ function LinksBody() {
   return (
     <div className="w-full space-y-3">
       <p className="mb-1 text-sm leading-relaxed text-text-secondary">
-        <AccentText text="Open to a first *software internship*. Easiest ways to reach me:" />
+        <AccentText text="Open to a *software engineering internship* or junior role. Fastest path: email, GitHub, or LinkedIn." />
       </p>
       <ul className="grid grid-cols-2 gap-2">
         {socialLinks.map(({ label, href }) => {
@@ -301,8 +354,8 @@ function LinksBody() {
             <li key={label}>
               <a
                 href={href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={href.startsWith("mailto:") ? undefined : "_blank"}
+                rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                 className="flex h-full items-center justify-center gap-2 rounded-xl border border-white/8 bg-white/[0.03] px-2.5 py-2 text-sm text-text-secondary transition-colors hover:border-accent/35 hover:bg-accent/5 hover:text-accent"
               >
                 <Icon size={16} />

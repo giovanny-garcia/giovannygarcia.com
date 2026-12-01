@@ -58,7 +58,7 @@ function nearestStation(pos: Vec2) {
 
 export type FloorFrame = (pos: Vec2, moving: boolean) => void;
 
-export function useFloorExplorer(enabled: boolean) {
+export function useFloorExplorer() {
   const [facing, setFacing] = useState<-1 | 1>(-1);
   const [moving, setMoving] = useState(false);
   const [nearbyId, setNearbyId] = useState<string | null>(() => {
@@ -84,9 +84,6 @@ export function useFloorExplorer(enabled: boolean) {
   const onFrameRef = useRef<FloorFrame | null>(null);
   const facingRef = useRef<-1 | 1>(-1);
   const movingRef = useRef(false);
-  const enabledRef = useRef(enabled);
-  enabledRef.current = enabled;
-
   const setFacingIf = useCallback((next: -1 | 1) => {
     if (facingRef.current === next) return;
     facingRef.current = next;
@@ -145,13 +142,6 @@ export function useFloorExplorer(enabled: boolean) {
   );
 
   useEffect(() => {
-    if (!enabled) {
-      keysRef.current.clear();
-      padRef.current = { x: 0, y: 0 };
-      clearMoveTarget();
-      return;
-    }
-
     const onDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -176,20 +166,9 @@ export function useFloorExplorer(enabled: boolean) {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
     };
-  }, [enabled, clearMoveTarget]);
+  }, [clearMoveTarget]);
 
   useEffect(() => {
-    if (!enabled) {
-      cancelAnimationFrame(rafRef.current);
-      loopRunning.current = false;
-      lastTsRef.current = 0;
-      if (movingRef.current) {
-        movingRef.current = false;
-        setMoving(false);
-      }
-      return;
-    }
-
     let cancelled = false;
 
     const tick = (ts: number) => {
@@ -277,7 +256,7 @@ export function useFloorExplorer(enabled: boolean) {
     };
 
     kickRef.current = () => {
-      if (cancelled || !enabledRef.current || loopRunning.current) return;
+      if (cancelled || loopRunning.current) return;
       loopRunning.current = true;
       lastTsRef.current = 0;
       rafRef.current = requestAnimationFrame(tick);
@@ -290,7 +269,7 @@ export function useFloorExplorer(enabled: boolean) {
       lastTsRef.current = 0;
       kickRef.current = () => {};
     };
-  }, [enabled, clearMoveTarget, setFacingIf, setMovingIf]);
+  }, [clearMoveTarget, setFacingIf, setMovingIf]);
 
   return {
     posRef,

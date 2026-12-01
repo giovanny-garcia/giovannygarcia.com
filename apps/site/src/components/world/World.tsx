@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { HiChevronRight } from "react-icons/hi";
 import {
@@ -28,7 +28,7 @@ export default function World() {
     walkToStation,
     moveTarget,
     setPad,
-  } = useFloorExplorer(true);
+  } = useFloorExplorer();
 
   const [hasMoved, setHasMoved] = useState(false);
   const floorRef = useRef<HTMLDivElement>(null);
@@ -53,19 +53,11 @@ export default function World() {
     () => worldStations.find((station) => !visited.has(station.id)) ?? null,
     [visited],
   );
+  // Inspecting implies the player is within PROXIMITY, so a camera centered on
+  // the station is visually identical — and paintFloor repaints the exact dock
+  // spot in the layout effect below, before the browser paints.
   const dockPlace = inspecting
-    ? dockPlacement(viewportPoint(inspecting, mapCamera(posRef.current)))
-    : null;
-
-  dockStationRef.current = inspecting
-    ? {
-        x: inspecting.x,
-        y: inspecting.y,
-      }
-    : null;
-  waypointTargetRef.current =
-    nextStation && !inspecting
-      ? { x: nextStation.x, y: nextStation.y }
+    ? dockPlacement(viewportPoint(inspecting, mapCamera(inspecting)))
       : null;
 
   const paintFloor = useCallback(
@@ -82,15 +74,23 @@ export default function World() {
     [],
   );
 
-  onFrameRef.current = paintFloor;
-
+  // Ref handoff to the frame loop lives in an effect — writes during render
+  // can be discarded if React abandons the render. hasMoved is set inside the
+  // rAF callback (an external-system context), not synchronously in an effect.
   useLayoutEffect(() => {
+    onFrameRef.current = (pos, isMoving) => {
+      paintFloor(pos, isMoving);
+      if (isMoving) setHasMoved(true);
+    };
+    dockStationRef.current = inspecting
+      ? { x: inspecting.x, y: inspecting.y }
+      : null;
+    waypointTargetRef.current =
+      nextStation && !inspecting
+        ? { x: nextStation.x, y: nextStation.y }
+        : null;
     paintFloor(posRef.current, moving);
-  }, [paintFloor, posRef, moving, inspecting, nextStation]);
-
-  useEffect(() => {
-    if (moving) setHasMoved(true);
-  }, [moving]);
+  }, [paintFloor, posRef, onFrameRef, moving, inspecting, nextStation]);
 
   const onFloorPointer = useCallback(
     (clientX: number, clientY: number) => {
@@ -256,14 +256,14 @@ export default function World() {
               </h1>
               <span className="hidden h-3.5 w-px bg-white/15 lg:block" aria-hidden />
               <p className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted lg:block">
-                games · blog · guitar
+                software · systems · AI-native
               </p>
             </motion.div>
           </header>
         </div>
       </div>
 
-      <VisitQuest visited={visited} />
+      <IntroPanel visited={visited} />
       <NoticeHud />
 
       <div className="absolute bottom-4 left-4 z-30 md:hidden">
@@ -281,28 +281,58 @@ export default function World() {
   );
 }
 
-function VisitQuest({ visited }: { visited: Set<string> }) {
+function IntroPanel({ visited }: { visited: Set<string> }) {
   const total = worldStations.length;
   const count = worldStations.filter((station) => visited.has(station.id)).length;
-  const done = count >= total;
   const next = worldStations.find((station) => !visited.has(station.id));
 
   return (
     <aside
-      aria-label={done ? "Quest complete" : "Quest: visit every station"}
-      className="pointer-events-none absolute top-3.5 left-3 z-20 w-[12.5rem] rounded-2xl border border-white/10 bg-[#0e0e16]/85 px-3 py-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.4)] backdrop-blur-md md:top-4 md:left-5"
+      aria-label="Professional summary"
+      className="absolute top-3.5 left-3 z-20 w-[11rem] rounded-2xl border border-white/10 bg-[#0e0e16]/88 px-3 py-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.4)] backdrop-blur-md md:top-4 md:left-5 md:w-[18rem]"
     >
       <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
-        {done ? "Quest complete" : "Quest"}
+        Systems-minded software builder
       </p>
-      <p className="mt-1 font-heading text-sm font-semibold text-text-primary">
-        {done ? "Every station visited" : "Visit every station"}
+      <h2 className="mt-1 font-heading text-sm font-semibold text-text-primary md:text-base">
+        Shipping complete, working software.
+      </h2>
+      <p className="mt-1 hidden text-xs leading-relaxed text-text-secondary md:block">
+        TypeScript APIs · React interfaces · automation · client sites
       </p>
-      <p className="mt-0.5 text-xs text-text-secondary">
-        {done ? "You've hit every stop." : `Next: ${next?.shortLabel}`}
+      <p className="mt-1 hidden text-[11px] leading-relaxed text-text-muted md:block">
+        Dallas, TX · BS Software Development, ACC (expected Aug 2028) · English/Spanish
+      </p>
+      <nav aria-label="Professional links" className="mt-2 flex flex-wrap gap-1.5">
+        <a
+          href="mailto:giovannycse@gmail.com"
+          className="rounded-md border border-accent/30 bg-accent/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-accent transition-colors hover:border-accent/55 hover:bg-accent/15"
+        >
+          Email
+        </a>
+        <a
+          href="https://github.com/giovanny-garcia"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-md border border-white/12 bg-white/[0.04] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-text-secondary transition-colors hover:border-accent/35 hover:text-accent"
+        >
+          GitHub
+        </a>
+        <a
+          href="https://www.linkedin.com/in/giovanny-garcia07ab24322/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-md border border-white/12 bg-white/[0.04] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-text-secondary transition-colors hover:border-accent/35 hover:text-accent"
+        >
+          LinkedIn
+        </a>
+      </nav>
+      <div className="mt-2.5 border-t border-white/8 pt-2">
+        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-muted">
+          Explore: {next ? next.shortLabel : "all stations visited"}
       </p>
       <div
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15"
+          className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/15"
         aria-hidden
       >
         <div
@@ -310,9 +340,7 @@ function VisitQuest({ visited }: { visited: Set<string> }) {
           style={{ width: total === 0 ? "0%" : `${(count / total) * 100}%` }}
         />
       </div>
-      <p className="mt-1.5 font-mono text-[10px] tracking-wide text-text-muted">
-        {count} / {total}
-      </p>
+      </div>
     </aside>
   );
 }

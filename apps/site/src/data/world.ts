@@ -8,6 +8,7 @@ export type StationKind =
   | "links"
   | "blog"
   | "guitar"
+  | "projects"
   | "soon";
 
 export interface WorldStationBase {
@@ -134,7 +135,18 @@ export function applyDockPlacement(
   anchor: { x: number; y: number },
 ) {
   const place = dockPlacement(anchor);
+  const parentWidth = el.parentElement?.clientWidth ?? 0;
+  const dockWidth = el.offsetWidth;
+  if (parentWidth > 0 && dockWidth > 0) {
+    const anchorCenter = (Number.parseFloat(place.left) / 100) * parentWidth;
+    const margin = 8;
+    const minCenter = dockWidth / 2 + margin;
+    const maxCenter = parentWidth - dockWidth / 2 - margin;
+    const center = Math.min(maxCenter, Math.max(minCenter, anchorCenter));
+    el.style.left = `${center}px`;
+  } else {
   el.style.left = place.left;
+  }
   el.style.top = place.top;
   el.style.bottom = place.bottom;
   el.style.maxHeight = place.maxHeight;
@@ -207,7 +219,15 @@ export interface PlayableStation extends WorldStationBase {
 }
 
 export interface ContentStation extends WorldStationBase {
-  kind: "about" | "log" | "skills" | "links" | "blog" | "guitar" | "soon";
+  kind:
+    | "about"
+    | "log"
+    | "skills"
+    | "links"
+    | "blog"
+    | "guitar"
+    | "projects"
+    | "soon";
 }
 
 export type WorldStation = PlayableStation | ContentStation;
@@ -264,18 +284,18 @@ export const worldStations: WorldStation[] = [
     title: "Links",
     shortLabel: "Links",
     tagline: "Find me",
-    callout: "GitHub, itch.io, LinkedIn",
+    callout: "Email, GitHub, LinkedIn",
     kind: "links",
     x: 80,
     y: 74,
   },
   {
     id: "workbench",
-    title: "Workbench",
-    shortLabel: "Workbench",
-    tagline: "Coming soon",
-    callout: "Next game, not ready yet",
-    kind: "soon",
+    title: "Projects",
+    shortLabel: "Projects",
+    tagline: "Selected work",
+    callout: "TypeScript, client sites, systems",
+    kind: "projects",
     x: 22,
     y: 18,
   },
@@ -311,37 +331,29 @@ export const guitarContent = {
 };
 
 export const aboutContent = {
-  headline: "Making *games*, learning code",
+  headline: "Systems-minded builder shipping *working software*",
   paragraphs: [
-    "I'm Giovanny Garcia. Computer science student, looking for my first software job. Games are what pulled me into programming and what I still want to work on.",
-    "*Tiles Ascend* is on itch.io if you want something playable today (Godot 4.3, web export). When other work is public, I'll add it here too.",
-    "I made this site as a map you can walk around because scrolling through another resume layout bored me. Hope it's a little more interesting for you too.",
+    "I'm Giovanny Garcia, a Dallas-based software development student at Austin Community College (BS expected August 2028). I build complete tools and client sites across TypeScript APIs, React interfaces, automation bots, and local-first applications.",
+    "Recent work includes a cache-first Discord bot, client websites I maintain after launch, and open-source alternatives in progress like *GNote* and *GKraken*. I use Claude Code daily for implementation, tests, and refactoring — with review and judgment, not copy-paste.",
+    "Bilingual in English and Spanish. I'm looking for a software engineering internship or junior role where I can ship real product features with a mentored team.",
   ],
 };
 
 export const socialLinks = [
+  {
+    label: "Email",
+    href: "mailto:giovannycse@gmail.com",
+  },
   {
     label: "GitHub",
     href: "https://github.com/giovanny-garcia",
   },
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/in/giovanny-garcia-482376243/",
+    href: "https://www.linkedin.com/in/giovanny-garcia07ab24322/",
   },
   {
     label: "itch.io",
     href: "https://cry0smith.itch.io/",
-  },
-  {
-    label: "Bluesky",
-    href: "https://bsky.app/profile/optionselect.bsky.social",
-  },
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com/sleeplessgio/",
-  },
-  {
-    label: "Twitch",
-    href: "https://www.twitch.tv/sleeplessgio",
   },
 ] as const;

@@ -1,0 +1,15 @@
+# Default: normalize text to LF on commit, LF on checkout.
+* text=auto eol=lf
+
+# Binary formats — never touch bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.woff binary
+*.woff2 binary

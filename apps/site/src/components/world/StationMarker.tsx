@@ -8,6 +8,7 @@ import {
   HiClock,
   HiLink,
   HiPlay,
+  HiTerminal,
   HiUserCircle,
 } from "react-icons/hi";
 import { FaGuitar } from "react-icons/fa6";
@@ -22,6 +23,7 @@ const STATION_ICONS: Record<WorldStation["kind"], IconType> = {
   links: HiLink,
   blog: HiBookOpen,
   guitar: FaGuitar,
+  projects: HiTerminal,
   soon: HiClock,
 };
 

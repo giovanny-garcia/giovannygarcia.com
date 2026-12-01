@@ -14,6 +14,13 @@ export interface Notice {
  */
 export const notices: Notice[] = [
   {
+    id: "2026-11-employer-update",
+    date: "Nov 2026",
+    kind: "announcement",
+    title: "Open to software internships",
+    body: "The Projects station now highlights the same work I want employers to inspect first: TypeScript/API automation, client delivery, and this site's public source.",
+  },
+  {
     id: "2026-09-notices",
     date: "Sep 2026",
     kind: "changelog",
