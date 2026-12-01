@@ -11,6 +11,7 @@ import {
 import type { RefObject } from "react";
 import {
   aboutContent,
+  EMAIL,
   guitarContent,
   socialLinks,
   type DockPlacement,
@@ -365,6 +366,10 @@ function LinksBody() {
           );
         })}
       </ul>
+      <p className="text-center text-xs text-text-muted">
+        Button needs a mail app — or write directly to{" "}
+        <span className="select-all font-mono text-text-secondary">{EMAIL}</span>
+      </p>
     </div>
   );
 }

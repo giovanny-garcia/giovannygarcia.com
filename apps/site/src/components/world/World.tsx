@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { HiChevronRight } from "react-icons/hi";
 import {
   dockPlacement,
+  EMAIL,
   mapCamera,
   paintFloorFrame,
   viewportPoint,
@@ -305,7 +306,7 @@ function IntroPanel({ visited }: { visited: Set<string> }) {
       </p>
       <nav aria-label="Professional links" className="mt-2 flex flex-wrap gap-1.5">
         <a
-          href="mailto:giovannycse@gmail.com"
+          href={`mailto:${EMAIL}`}
           className="rounded-md border border-accent/30 bg-accent/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-accent transition-colors hover:border-accent/55 hover:bg-accent/15"
         >
           Email
@@ -327,6 +328,9 @@ function IntroPanel({ visited }: { visited: Set<string> }) {
           LinkedIn
         </a>
       </nav>
+      <p className="mt-1.5 hidden select-all font-mono text-[9px] text-text-muted md:block">
+        {EMAIL}
+      </p>
       <div className="mt-2.5 border-t border-white/8 pt-2">
         <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-muted">
           Explore: {next ? next.shortLabel : "all stations visited"}

@@ -339,10 +339,12 @@ export const aboutContent = {
   ],
 };
 
+export const EMAIL = "giovannycse@gmail.com";
+
 export const socialLinks = [
   {
     label: "Email",
-    href: "mailto:giovannycse@gmail.com",
+    href: `mailto:${EMAIL}`,
   },
   {
     label: "GitHub",
