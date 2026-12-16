@@ -6,8 +6,11 @@
     "prototypes/*"
   ],
   "scripts": {
+    "blog:new": "node tools/blog.mjs new",
+    "blog:publish": "node tools/blog.mjs publish",
+    "blog:check": "node tools/blog.mjs check",
     "dev": "npm run dev -w apps/site",
-    "build": "npm run build -w apps/site",
+    "build": "npm run blog:check && npm run build -w apps/site",
     "preview": "npm run preview -w apps/site",
     "lint": "npm run lint -w apps/site",
     "build:all": "npm run build --workspaces",

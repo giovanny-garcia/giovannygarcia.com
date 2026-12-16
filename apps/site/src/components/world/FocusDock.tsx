@@ -22,6 +22,7 @@ import { logEntries } from "../../data/log";
 import { skillCategories } from "../../data/skills";
 import { featuredProjects } from "../../data/projects";
 import ElectricBorder from "./ElectricBorder";
+import PostTime from "./PostTime";
 
 /** Phrases wrapped in *asterisks* render in accent, for a few key words only. */
 function AccentText({ text }: { text: string }) {
@@ -313,14 +314,16 @@ function BlogBody() {
           className="border-b border-white/6 pb-4 last:border-0 last:pb-0"
         >
           <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-accent/80">
-            {post.date}
+            <PostTime date={post.date} />
           </p>
           <h3 className="mb-1.5 font-heading text-sm font-semibold text-text-primary">
             {post.title}
           </h3>
-          <p className="text-sm leading-relaxed text-text-secondary">
-            <AccentText text={post.body} />
-          </p>
+          {post.body.split(/\n\s*\n/).map((paragraph, index) => (
+            <p key={index} className="mb-2 whitespace-pre-line text-sm leading-relaxed text-text-secondary">
+              <AccentText text={paragraph} />
+            </p>
+          ))}
         </article>
       ))}
     </div>
